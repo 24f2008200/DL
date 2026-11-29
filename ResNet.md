@@ -109,3 +109,67 @@ print("zero-weight residual block equals identity:", torch.allclose(blk(x), x))
 ```
 
 Expected: the plain stack's first-layer gradient is many orders of magnitude smaller than the residual stack's, and the zero-weight block reproduces the input exactly. Exact magnitudes depend on the seed and initialization. Note that this demonstrates gradient flow, not the full degradation effect, which appears in training error on real deep networks.
+
+
+# BN = Batch Normalization
+
+BN is **Batch Normalization** (Ioffe & Szegedy, 2015). It normalizes each channel's activations using statistics computed over the current mini-batch, then applies a learnable rescale and shift.
+
+## What it computes
+
+For a given channel, take all values in the mini-batch (and, for conv layers, over all spatial positions too). Let there be $N$ such values $x_1,\dots,x_N$:
+
+$$\mu_B = \frac{1}{N}\sum_{i} x_i, \qquad \sigma_B^2 = \frac{1}{N}\sum_{i} (x_i-\mu_B)^2$$
+
+$$\hat x_i = \frac{x_i-\mu_B}{\sqrt{\sigma_B^2+\epsilon}}, \qquad y_i = \gamma\,\hat x_i + \beta$$
+
+- $\hat x$ has zero mean and unit variance per channel.
+- $\gamma$ (scale) and $\beta$ (shift) are **learned parameters**, one pair per channel. They let the network undo the normalization if that is what is best, so no representational power is lost.
+- $\epsilon$ (e.g. $10^{-5}$) avoids division by zero.
+
+## Train vs. test behavior
+
+- **Training:** uses the current mini-batch's $\mu_B,\sigma_B^2$, and keeps a running average of them.
+- **Inference:** uses the stored running averages, so a single example gives a deterministic output.
+
+This is the same kind of train/eval difference you saw with dropout, so `model.eval()` matters here too.
+
+## Why it is used in ResNet
+
+- **Stabilizes training of deep nets:** keeps activations at a consistent scale, so gradients neither vanish nor explode as easily.
+- **Allows larger learning rates** and makes training less sensitive to initialization.
+- **Mild regularization:** mini-batch statistics add noise, which is one reason BN reduces the need for dropout (and why the two interact awkwardly, as I mentioned earlier).
+
+## Placement in the block
+
+In the diagram, the order is Conv → BN → ReLU. BN comes right after each conv, and in the second conv it comes **before** the addition, so the residual branch is normalized before being added to $x$. Pre-activation ResNet (v2) reorders this to BN → ReLU → Conv.
+
+Since BN follows the conv, the conv's bias is redundant (BN's $\beta$ replaces it), which is why ResNet convs are usually built with `bias=False`.
+
+## Runnable check
+
+```python
+import torch, torch.nn as nn
+
+torch.manual_seed(0)
+x = torch.randn(32, 3, 8, 8) * 5 + 10          # mean ~10, std ~5
+bn = nn.BatchNorm2d(3)
+
+bn.train()
+y = bn(x)
+print("train mean per channel:", y.mean(dim=(0, 2, 3)))   # ~0
+print("train std  per channel:", y.std(dim=(0, 2, 3)))    # ~1
+
+# Manual computation matches (gamma=1, beta=0 at init)
+mu = x.mean(dim=(0, 2, 3), keepdim=True)
+var = x.var(dim=(0, 2, 3), keepdim=True, unbiased=False)
+manual = (x - mu) / torch.sqrt(var + bn.eps)
+print("matches manual:", torch.allclose(y, manual, atol=1e-5))
+
+# Eval mode uses running stats (still near their initial values after one batch)
+bn.eval()
+print("eval mean per channel :", bn(x).mean(dim=(0, 2, 3)))  # NOT ~0
+print("learnable params (gamma, beta):", [p.shape for p in bn.parameters()])
+```
+
+Expected: in train mode the per-channel mean is about 0 and std about 1, and the manual computation matches. In eval mode the output is not centered, because the running averages have only seen one batch (they update with momentum 0.1), which illustrates the train/test difference.

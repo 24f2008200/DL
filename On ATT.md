@@ -1,3 +1,5 @@
+https://chatgpt.com/s/t_6b23f585496881919f5dfd5c92f5c3cf
+
 The arithmetic is actually the easiest part of attention. The difficult part is understanding **why we calculate these numbers and how they help the decoder translate a sentence.**
 
 Let's build the translation process from scratch using your example:

@@ -47,27 +47,27 @@ Step 3
 
 Conceptual diagram: each RNN step produces an encoder hidden state.
 
-Now, what is \\(h_i\\)?
+Now, what is $h_i$?
 
-### **Role of&#x20;**\\(h_i\\)**: Encoder hidden state**
+### **Role of&#x20;**$h_i$**: Encoder hidden state**
 
-Each \\(h_i\\) is a numerical representation of the information the encoder has processed up to that word.
+Each $h_i$ is a numerical representation of the information the encoder has processed up to that word.
 
 For example:
 
-- \\(h_1\\): information after reading "I".
-- \\(h_2\\): information after reading "I am".
-- \\(h_3\\): information after reading "I am happy".
+- $h_1$: information after reading "I".
+- $h_2$: information after reading "I am".
+- $h_3$: information after reading "I am happy".
 
-An important detail: because an RNN carries information forward, \\(h_3\\) may contain information about all three words, not just "happy".
+An important detail: because an RNN carries information forward, $h_3$ may contain information about all three words, not just "happy".
 
 In your question, the values are supplied:
 
-\\[ h_1=(0.1,0.3) \\]
+$ h_1=(0.1,0.3) $
 
-\\[ h_2=(0.4,0.5) \\]
+$ h_2=(0.4,0.5) $
 
-\\[ h_3=(0.6,0.9) \\]
+$ h_3=(0.6,0.9) $
 
 These are not manually assigned meanings such as subject, verb, or adjective. They are learned numerical representations.
 
@@ -114,26 +114,26 @@ It calculates a relevance score between:
 
 Let's introduce the remaining terms.
 
-### **Role of&#x20;**\\(e\_{ij}\\)**: Alignment score**
+### **Role of&#x20;**$e\_{ij}$**: Alignment score**
 
-The alignment score measures how relevant encoder state \\(h_j\\) is to decoder step \\(i\\).
+The alignment score measures how relevant encoder state $h_j$ is to decoder step $i$.
 
 In simple terms:
 
-\\[ e\_{ij}=\text{relevance of input word }j \text{ to output step }i \\]
+$ e\_{ij}=\text{relevance of input word }j \text{ to output step }i $
 
 The two subscripts matter:
 
-- \\(i\\): decoder step.
-- \\(j\\): encoder position.
+- $i$: decoder step.
+- $j$: encoder position.
 
 For the first decoder step, your question gives:
 
 | Encoder word | Alignment score   |
 | ------------ | ----------------- |
-| I            | \\(e\_{11}=0.5\\) |
-| am           | \\(e\_{12}=1.5\\) |
-| happy        | \\(e\_{13}=2.5\\) |
+| I            | $e\_{11}=0.5$ |
+| am           | $e\_{12}=1.5$ |
+| happy        | $e\_{13}=2.5$ |
 
 Higher score means greater relevance.
 
@@ -143,21 +143,21 @@ In this example, the model assigns the highest relevance to "happy".
 
 In a real attention network, they are calculated using a learned alignment function. One common form is:
 
-\\[ e\_{ij}=v^T\tanh(W_s s\_{i-1}+W_h h_j) \\]
+$ e\_{ij}=v^T\tanh(W_s s\_{i-1}+W_h h_j) $
 
 Here:
 
-- \\(s\_{i-1}\\) is the previous decoder hidden state.
-- \\(h_j\\) is an encoder hidden state.
-- \\(W_s,W_h,v\\) are learned parameters.
+- $s\_{i-1}$ is the previous decoder hidden state.
+- $h_j$ is an encoder hidden state.
+- $W_s,W_h,v$ are learned parameters.
 
 Your question skips this calculation and directly supplies the scores.
 
-### **Role of&#x20;**\\(\alpha\_{ij}\\)**: Attention weight**
+### **Role of&#x20;**$\alpha\_{ij}$**: Attention weight**
 
 Alignment scores can be any real numbers. We convert them into weights using Softmax.
 
-\\[ \alpha\_{ij}= \frac{\exp(e\_{ij})}{\sum_k\exp(e\_{ik})} \\]
+$ \alpha\_{ij}= \frac{\exp(e\_{ij})}{\sum_k\exp(e\_{ik})} $
 
 Why Softmax?
 
@@ -184,10 +184,10 @@ So, for the first decoder step:
 
 Notice the distinction:
 
-- \\(e\_{ij}\\) is the raw relevance score.
-- \\(\alpha\_{ij}\\) is the normalized attention weight.
+- $e\_{ij}$ is the raw relevance score.
+- $\alpha\_{ij}$ is the normalized attention weight.
 
-## **4. Role of&#x20;**\\(c_i\\)**: Context vector**
+## **4. Role of&#x20;**$c_i$**: Context vector**
 
 Now comes the most important part.
 
@@ -197,7 +197,7 @@ But the decoder needs actual information from the encoder.
 
 Therefore, we calculate the context vector:
 
-\\[ \boxed{c_i=\sum_j\alpha\_{ij}h_j} \\]
+$ \boxed{c_i=\sum_j\alpha\_{ij}h_j} $
 
 In words:
 
@@ -205,17 +205,17 @@ In words:
 
 For the first decoder step:
 
-\\[ c_1=0.0899h_1+0.2447h_2+0.6652h_3 \\]
+$ c_1=0.0899h_1+0.2447h_2+0.6652h_3 $
 
 We calculated:
 
-\\[ \boxed{c_1=(0.5060,0.7481)} \\]
+$ \boxed{c_1=(0.5060,0.7481)} $
 
 This context vector is a weighted summary of the encoder's information, with greater contribution from the third hidden state.
 
 The decoder uses this context to help generate its next French word.
 
-One subtlety: \\(c_1\\) is not the translation of "I". It is a numerical summary used by the decoder when producing its first output.
+One subtlety: $c_1$ is not the translation of "I". It is a numerical summary used by the decoder when producing its first output.
 
 ## **5. Put everything together**
 
@@ -249,11 +249,11 @@ Hidden state
 
 Compares the current decoder state with each encoder state
 
-**Alignment scores** \\(e\_{ij}\\)
+**Alignment scores** $e\_{ij}$
 
-**Softmax weights** \\(\alpha\_{ij}\\)
+**Softmax weights** $\alpha\_{ij}$
 
-**Context vector** \\(c_i\\)
+**Context vector** $c_i$
 
 **Decoder RNN**
 
@@ -271,9 +271,9 @@ The real process repeats for every French word:
 
 | Decoder step | Output being generated | Attention calculation                        |
 | ------------ | ---------------------- | -------------------------------------------- |
-| 1            | Je                     | \\(e\_{1j}\\), \\(\alpha\_{1j}\\), \\(c_1\\) |
-| 2            | suis                   | \\(e\_{2j}\\), \\(\alpha\_{2j}\\), \\(c_2\\) |
-| 3            | heureux                | \\(e\_{3j}\\), \\(\alpha\_{3j}\\), \\(c_3\\) |
+| 1            | Je                     | $e\_{1j}$, $\alpha\_{1j}$, $c_1$ |
+| 2            | suis                   | $e\_{2j}$, $\alpha\_{2j}$, $c_2$ |
+| 3            | heureux                | $e\_{3j}$, $\alpha\_{3j}$, $c_3$ |
 
 At each step, the decoder has a new hidden state, so the attention scores and context vector can change.
 
@@ -351,4 +351,4 @@ The sum of alignment scores
 
 Check answersReset
 
-**The one big idea to remember:** The encoder creates a collection of representations \\(h_j\\). Attention selects how much to use from each representation through \\(\alpha\_{ij}\\). The context vector \\(c_i\\) combines that information, and the decoder uses it to generate the next word.
+**The one big idea to remember:** The encoder creates a collection of representations $h_j$. Attention selects how much to use from each representation through $\alpha\_{ij}$. The context vector $c_i$ combines that information, and the decoder uses it to generate the next word.

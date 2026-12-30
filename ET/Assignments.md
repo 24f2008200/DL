@@ -144,7 +144,7 @@ Consider the following table, where $`x_1`$ and $`x_2`$ are features (packed int
 ```
 ) and $`y`$ is a label,
 
-```math
+$$
 \begin{array}{ |c|c|c| }
 \hline
 x_1 & x_2 & y\\
@@ -155,7 +155,7 @@ x_1 & x_2 & y\\
  1 & 1& 1\\
 \hline
 \end{array}
-```
+$$
 
 Suppose that the perceptron model is used to classify the data points. Suppose further that the weights $`\mathbf{w}`$ are initialized to 
 ```math
@@ -184,7 +184,7 @@ The perceptron learning algorithm is used to update the weight vector $`w`$. The
 
 Consider the following table, where $`x_1`$ and $`x_2`$ are features and $`y`$ is a label
 
-```math
+$$
 \begin{array}{ |c|c|c| }
 \hline
 x_1 & x_2 & y\\
@@ -195,7 +195,7 @@ x_1 & x_2 & y\\
  1 & 1&  0 \\
 \hline
 \end{array}
-```
+$$
 
 Assume that the elements in $`\mathbf{w}`$ are initialized to zero and perceptron learning algorithm is used to update the weights $`\mathbf{w}`$. If the learning algorithm runs for long enough iterations, then
 
@@ -318,7 +318,7 @@ function). Suppose that the perceptron model is to be used for learning
 
 the decision line such that it separates all the data points with zero classification error
 
-```math
+$$
 \begin{array}{|c|c|c|}
 \hline
 x_1 & x_2 & y \\
@@ -329,7 +329,7 @@ x_1 & x_2 & y \\
 1 & 1 & 0 \\
 \hline
 \end{array}
-```
+$$
 
 The value of the bias term ($`w_0`$) should strictly be
 
@@ -577,7 +577,7 @@ Consider a Multilayer Perceptron network shown below.
 
 Suppose we wish the network to implement a Boolean function which has the following truth table
 
-```math
+$$
 \begin{array}{ |c|c|c| }
 \hline
 x_1 & x_2 & y\\
@@ -588,7 +588,7 @@ x_1 & x_2 & y\\
  1 & 1 & -1\\
   \hline
 \end{array}
-```
+$$
 
 Which of the following $`w_0`$ (bias of the perceptron in the output layer) is (are) valid?
 

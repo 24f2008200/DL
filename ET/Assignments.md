@@ -51,7 +51,7 @@ neurons in the brain?
 
 Suppose that the MP neuron model is used to predict whether a particular user will buy a smartphone $`(y=1)`$ or not $`(y=0)`$. Suppose further that the user looks for a set of specifications listed below
 
-$$$
+$$
 \begin{array}{ |c|c| }
 \hline
 Specification & Yes(1), No(0)\\
@@ -65,7 +65,7 @@ Specification & Yes(1), No(0)\\
  not \ made \ in \ India & 0 \\
 \hline
 \end{array}
-$$$
+$$
 
 The user buys the phone at least if any two of his/her specifications are present, and rejects the phone (despite the other specifications) if it is not made in India.
 

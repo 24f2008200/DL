@@ -70,7 +70,7 @@ One-Hot Word x_i  ──►  (× W_E)  ──►  Token Embedding (E_i)
 ### Mathematical Formulation
 Given a **learned** embedding matrix $W_E \in \mathbb{R}^{d_{	ext{model}} 	imes |V|}$ (where columns correspond to vocabulary words):
 
-$$E_{	ext{word}} = W_E \, x_{	ext{word}}$$
+$$E_{ext{word}} = W_E \, x_{ext{word}}$$
 
 Multiplying by the one-hot vector $x_{	ext{word}}$ simply plucks out that word's column from $W_E$.
 
@@ -92,9 +92,11 @@ Self-attention is **permutation-invariant**—without position information, `"do
 ### Mathematical Formulation
 For a token at position index $	ext{pos} \in \{0, 1, 2, \dots, T-1\}$ and embedding dimension index $k \in \{0, 1, \dots, d_{	ext{model}}-1\}$:
 
-$$PE_{(	ext{pos}, 2i)} = \sin\left(rac{	ext{pos}}{10000^{2i / d_{	ext{model}}}}ight)$$
+$$PE_{(	ext{pos}, 2i)} = \sin\left(rac{	ext{pos}}{10000^{2i / d_{	ext{model}}}}
+ight)$$
 
-$$PE_{(	ext{pos}, 2i+1)} = \cos\left(rac{	ext{pos}}{10000^{2i / d_{	ext{model}}}}ight)$$
+$$PE_{(	ext{pos}, 2i+1)} = \cos\left(rac{	ext{pos}}{10000^{2i / d_{	ext{model}}}}
+ight)$$
 
 *(Angles are in **radians**. Even dimensions use $\sin$; odd dimensions use $\cos$.)*
 
@@ -157,7 +159,8 @@ $$M = egin{bmatrix} 0 & -\infty & -\infty & -\infty \ 0 & 0 & -\infty & -\infty
 ### 3. Attention Weights ($A$) & Contextualized Output ($Z$)
 Applying row-wise Softmax converts $-\infty$ entries into exact $0$ probabilities ($e^{-\infty} = 0$):
 
-$$A = 	ext{softmax}\left(rac{Q^T K}{\sqrt{d_k}} + Might) \in \mathbb{R}^{T 	imes T}$$
+$$A = 	ext{softmax}\left(rac{Q^T K}{\sqrt{d_k}} + M
+ight) \in \mathbb{R}^{T 	imes T}$$
 
 Each row of $A$ sums to $1$. Multiplying by the Value vectors produces the updated, context-aware vectors:
 
@@ -175,7 +178,8 @@ Instead of performing a single attention pass, Multi-Head Attention runs $h$ ind
 
 1. **Parallel Heads ($i = 1, \dots, h$):**
    Each head has its own matrices $W_Q^{(i)}, W_K^{(i)}, W_V^{(i)}$ with dimension $d_k = d_v = d_{	ext{model}} / h$:
-   $$	ext{head}_i = 	ext{Attention}\!\left(W_Q^{(i)} X, \; W_K^{(i)} X, \; W_V^{(i)} Xight) \in \mathbb{R}^{T 	imes d_v}$$
+   $$	ext{head}_i = 	ext{Attention}\!\left(W_Q^{(i)} X, \; W_K^{(i)} X, \; W_V^{(i)} X
+ight) \in \mathbb{R}^{T 	imes d_v}$$
 
 2. **Concatenate & Blend ($W_O$):**
    All $h$ head outputs are concatenated and projected back to $d_{	ext{model}}$ using a learned output matrix $W_O \in \mathbb{R}^{d_{	ext{model}} 	imes (h \cdot d_v)}$:
@@ -187,7 +191,8 @@ Instead of performing a single attention pass, Multi-Head Attention runs $h$ ind
 ## 7. Step 6: Encoder–Decoder Cross-Attention
 
 A **Decoder layer** has **three** sub-layers (compared to two in the Encoder):
-1. **Masked Multi-Head Self-Attention:** Processes target sequence (e.g., Tamil) $ightarrow$ outputs contextualized target vectors $S = [s_1, \dots, s_{T_{	ext{tgt}}}]$.
+1. **Masked Multi-Head Self-Attention:** Processes target sequence (e.g., Tamil) $
+ightarrow$ outputs contextualized target vectors $S = [s_1, \dots, s_{T_{	ext{tgt}}}]$.
 2. **Multi-Head Cross-Attention:** Connects the Decoder to the Encoder's final top-layer output $E = [e_1, \dots, e_{T_{	ext{src}}}]$.
 3. **Position-Wise Feed-Forward Network (FFN).**
 
@@ -197,9 +202,11 @@ Using a separate set of learned matrices ($W_{Q2}, W_{K2}, W_{V2}$):
 * **Keys come from the Encoder ($E$):** $K_2 = W_{K2} E$ *(What each source word offers)*
 * **Values come from the Encoder ($E$):** $V_2 = W_{V2} E$ *(Source content to translate)*
 
-$$	ext{CrossAttention}(S, E) = 	ext{softmax}\!\left(rac{Q_2^T K_2}{\sqrt{d_k}}ight) V_2^T$$
+$$	ext{CrossAttention}(S, E) = 	ext{softmax}\!\left(rac{Q_2^T K_2}{\sqrt{d_k}}
+ight) V_2^T$$
 
-* **No Causal Mask ($M$):** The decoder can attend to the **entire** source sentence at every step (allowing word-order reordering such as English SVO $ightarrow$ Tamil SOV).
+* **No Causal Mask ($M$):** The decoder can attend to the **entire** source sentence at every step (allowing word-order reordering such as English SVO $
+ightarrow$ Tamil SOV).
 
 ---
 

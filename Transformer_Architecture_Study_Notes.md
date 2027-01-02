@@ -72,7 +72,7 @@ Given a **learned** embedding matrix $W_E \in \mathbb{R}^{d_{	ext{model}} 	imes 
 
 $$E_{ext{word}} = W_E \, x_{ext{word}}$$
 
-Multiplying by the one-hot vector $x_{	ext{word}}$ simply plucks out that word's column from $W_E$.
+Multiplying by the one-hot vector $x_{ext{word}}$ simply plucks out that word's column from $W_E$.
 
 ### Worked Mini-Example ($d_{	ext{model}} = 4$)
 * $E_{	ext{start}} = [0.1, \; 0.0, \; 0.2, \; 0.1]^T$
@@ -90,12 +90,12 @@ Multiplying by the one-hot vector $x_{	ext{word}}$ simply plucks out that word's
 Self-attention is **permutation-invariant**—without position information, `"dog bites man"` and `"man bites dog"` look like the exact same bag of vectors.
 
 ### Mathematical Formulation
-For a token at position index $	ext{pos} \in \{0, 1, 2, \dots, T-1\}$ and embedding dimension index $k \in \{0, 1, \dots, d_{	ext{model}}-1\}$:
+For a token at position index $ext{pos} \in \{0, 1, 2, \dots, T-1\}$ and embedding dimension index $k \in \{0, 1, \dots, d_{	ext{model}}-1\}$:
 
-$$PE_{(	ext{pos}, 2i)} = \sin\left(rac{	ext{pos}}{10000^{2i / d_{	ext{model}}}}
+$$PE_{(ext{pos}, 2i)} = \sin\left(rac{ext{pos}}{10000^{2i / d_{ext{model}}}}
 ight)$$
 
-$$PE_{(	ext{pos}, 2i+1)} = \cos\left(rac{	ext{pos}}{10000^{2i / d_{	ext{model}}}}
+$$PE_{(ext{pos}, 2i+1)} = \cos\left(rac{	ext{pos}}{10000^{2i / d_{ext{model}}}}
 ight)$$
 
 *(Angles are in **radians**. Even dimensions use $\sin$; odd dimensions use $\cos$.)*
@@ -115,7 +115,7 @@ With $d_{	ext{model}} = 4$, the two frequency denominators are:
 ### Combining Embedding + Position (Element-Wise Addition)
 We add the permanent word vector and the fixed position vector element-by-element to form the input vector $x_{	ext{pos}}$:
 
-$$x_1 = E_{	ext{dog}} + P_1 = egin{bmatrix} 0.8 \ 0.2 \ -0.4 \ 0.5 \end{bmatrix} + egin{bmatrix} 0.84 \ 0.54 \ 0.01 \ 0.99 \end{bmatrix} = egin{bmatrix} 1.64 \ 0.74 \ -0.39 \ 1.49 \end{bmatrix}$$
+$$x_1 = E_{ext{dog}} + P_1 = egin{bmatrix} 0.8 \ 0.2 \ -0.4 \ 0.5 \end{bmatrix} + Begin{bmatrix} 0.84 \ 0.54 \ 0.01 \ 0.99 \end{bmatrix} = Begin{bmatrix} 1.64 \ 0.74 \ -0.39 \ 1.49 \end{bmatrix}$$
 
 ### Lifecycle & Backpropagation Summary
 1. **No Carry-Over Across Sentences:** $P_0, P_1, \dots$ are like numbered chairs on a stage. In `"man bites dog"`, `"man"` receives $E_{	ext{man}} + P_1$ (previous $P_3$ from another sentence is never retained inside $E_{	ext{man}}$).
@@ -150,9 +150,9 @@ $$	ext{Scaled Scores} = rac{Q^T K}{\sqrt{d_k}} \in \mathbb{R}^{T 	imes T}$$
 ### 2. Causal Mask ($M$) in the Decoder
 During training (**Teacher Forcing**), the entire target sequence is fed in parallel. To prevent token $i$ from peeking at future tokens $j > i$, we add an upper-triangular mask matrix $M \in \mathbb{R}^{T 	imes T}$ before Softmax:
 
-$$M_{ij} = egin{cases} 0 & 	ext{if } j \le i \quad (	ext{past or current token}) \ -\infty & 	ext{if } j > i \quad (	ext{future token}) \end{cases}$$
+$$M_{ij} = Begin{cases} 0 & 	ext{if } j \le i \quad (	ext{past or current token}) \ -\infty & 	ext{if } j > i \quad (	ext{future token}) \end{cases}$$
 
-$$M = egin{bmatrix} 0 & -\infty & -\infty & -\infty \ 0 & 0 & -\infty & -\infty \ 0 & 0 & 0 & -\infty \ 0 & 0 & 0 & 0 \end{bmatrix}$$
+$$M = Begin{bmatrix} 0 & -\infty & -\infty & -\infty \ 0 & 0 & -\infty & -\infty \ 0 & 0 & 0 & -\infty \ 0 & 0 & 0 & 0 \end{bmatrix}$$
 
 *(Note: In the **Encoder**, $M = \mathbf{0}$ everywhere so every source token can attend to both past and future source tokens.)*
 
@@ -160,7 +160,7 @@ $$M = egin{bmatrix} 0 & -\infty & -\infty & -\infty \ 0 & 0 & -\infty & -\infty
 Applying row-wise Softmax converts $-\infty$ entries into exact $0$ probabilities ($e^{-\infty} = 0$):
 
 $$A = 	ext{softmax}\left(rac{Q^T K}{\sqrt{d_k}} + M
-ight) \in \mathbb{R}^{T 	imes T}$$
+ight) \in \mathbb{R}^{Times T}$$
 
 Each row of $A$ sums to $1$. Multiplying by the Value vectors produces the updated, context-aware vectors:
 
